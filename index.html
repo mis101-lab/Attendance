@@ -32,16 +32,14 @@
   </div>
   <details>
     <summary>Register an employee</summary>
-    <input id="empId" placeholder="Employee ID">
     <input id="empName" placeholder="Full name">
-    <input id="pin" type="password" placeholder="Admin PIN">
     <button id="register" disabled>Register face</button>
   </details>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
 <script>
 // Paste your Apps Script web app URL (ends with /exec)
-const API_URL = 'PASTE_WEB_APP_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbz21wi5-Cro8qbQOPYscGZO5gJv_AmXIe4Gcn5h_5YCdVwW918NXj7AafA1WLvaYIdN/exec';
 const MODELS = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
 
 const $ = id => document.getElementById(id);
@@ -77,12 +75,7 @@ async function readFace() {
 }
 
 function kioskKey() {
-  let key = localStorage.getItem('kioskKey');
-  if (!key) {
-    key = prompt('Enter the kiosk key for this device') || '';
-    localStorage.setItem('kioskKey', key);
-  }
-  return key;
+  return '';
 }
 
 async function send(data) {
@@ -106,15 +99,13 @@ async function run(action) {
         await wait(700);
       }
       data.descriptor = samples[0].map((_, i) => (samples[0][i] + samples[1][i] + samples[2][i]) / 3);
-      data.id = $('empId').value;
       data.name = $('empName').value;
-      data.pin = $('pin').value;
     } else {
       data.descriptor = await readFace();
     }
     const out = await send(data);
     say(out.message);
-    if (out.ok && action === 'register') ['empId', 'empName', 'pin'].forEach(id => $(id).value = '');
+    if (out.ok && action === 'register') $('empName').value = '';
   } catch (err) {
     say(err.message);
   }
